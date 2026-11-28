@@ -1,6 +1,29 @@
+.env
+.mcp.json
 .claude/
 .serena/
+.vitest/
+.work/
 node_modules/
 coverage/
 dist/
+_site/
+
+# Stray shell/editor/tooling dotfiles that land in the working tree
+.bash_profile
+.bashrc
+.gitconfig
+.gitmodules
+.idea
+.profile
+.ripgreprc
+.vscode
+.zprofile
+.zshrc
+
+# Stryker mutation testing output
 .stryker-tmp/
+reports/
+
+# Local planning notes, not for the repo
+docs/updates/

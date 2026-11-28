@@ -132,7 +132,7 @@ class HaNewsCard extends HTMLElement {
     try {
       if (!this._config || !this._hass) return;
       const slot = this._slots[this._slotIdx];
-      const attrs = this._hass.states[slot.entity]?.attributes ?? {};
+      const attrs = this._hass.states[slot!.entity]?.attributes ?? {};
       const { height, title_color } = this._config;
       const heightStyle = height
         ? `height:${height};min-height:${height};max-height:${height}`
@@ -141,13 +141,13 @@ class HaNewsCard extends HTMLElement {
       const haCardStyle = [heightStyle, colorStyle].filter(Boolean).join(";") || undefined;
 
       const content =
-        slot.plugin === "rss"
-          ? rssHtml(attrs as RssAttributes, slot.limit, slot.title)
+        slot!.plugin === "rss"
+          ? rssHtml(attrs as RssAttributes, slot!.limit, slot!.title)
           : polymarketHtml(
               attrs as PolymarketAttributes,
-              slot.event_limit,
-              slot.market_limit,
-              slot.title_length
+              slot!.event_limit,
+              slot!.market_limit,
+              slot!.title_length
             );
 
       const versionBadge = this._config.show_version

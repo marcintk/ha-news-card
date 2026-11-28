@@ -10,32 +10,24 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "format": "biome format --write src/ test/ && prettier --write \"**/*.md\"",
-    "format:check": "biome format src/ test/ && prettier --check \"**/*.md\"",
-    "lint": "biome lint src/ test/",
-    "lint:fix": "biome lint --write src/ test/",
     "check": "biome check --write src/ test/",
-    "check:fix": "biome check --write src/ test/",
     "typecheck": "tsc --noEmit",
     "check:ci": "tsc --noEmit && biome check src/ test/ && prettier --check \"**/*.md\"",
     "format:md": "prettier --write \"**/*.md\"",
-    "format:md:check": "prettier --check \"**/*.md\"",
     "quantify": "node \"$(node -p \"require(process.env.HOME+'/.claude/plugins/installed_plugins.json').plugins['human-factor@marcintk-plugins'][0].installPath\")/src/tools/quantify.mjs\""
   },
-  "engines": {
-    "node": "24.x"
-  },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.9",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-terser": "^1.0.2",
     "@rollup/plugin-typescript": "^12.3.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@types/node": "^26.6.10",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
-    "rollup": "^4.68.7",
+    "rollup": "^4.68.8",
     "tslib": "^2.9.1",
     "typescript": "^6.0.3",
     "vitest": "^5.0.1"
@@ -43,8 +35,15 @@
   "dependencies": {
     "lit": "^3.3.3"
   },
+  "overrides": {
+    "minimatch": "^11.0.9",
+    "qs": "^6.17.1"
+  },
   "prettier": {
     "proseWrap": "always",
     "printWidth": 100
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

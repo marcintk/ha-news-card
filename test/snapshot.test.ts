@@ -78,7 +78,7 @@ describe("polymarketHtml", () => {
   it("renders expired event", () => {
     const expiredAttrs = {
       ...polyAttrs,
-      events: [{ ...polyAttrs.events[0], endsAt: pastDate }],
+      events: [{ ...polyAttrs.events[0]!, endsAt: pastDate }],
     };
     expect(doc(polymarketHtml(expiredAttrs, 5, 3))).toMatchSnapshot();
   });
