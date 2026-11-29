@@ -18,17 +18,30 @@ This repo runs several automated checks against every push and pull request:
 
 ## Supported Versions
 
-Only the latest released version of this card is supported with security fixes. Older versions
-should be upgraded via HACS.
+Only the latest published release is supported. Security fixes are released as a new version, not
+backported; upgrade older versions via HACS.
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately using
+Please **do not** open a public issue for security vulnerabilities. Report them privately through
 [GitHub Security Advisories](https://github.com/marcintk/ha-news-card/security/advisories/new)
-rather than opening a public issue.
+(Security tab, then **Report a vulnerability**) and include steps to reproduce, the affected
+version(s), and the potential impact.
 
 If you're unable to use GitHub Security Advisories, open a regular issue asking for a private
 contact channel and avoid describing the vulnerability publicly.
 
 You should expect an initial response within a week. This is a hobby project maintained in spare
-time, so please be patient.
+time, so please be patient. If the report is accepted, a fix will be released and credited in the
+release notes; if declined, you'll get an explanation why.
+
+## Scope
+
+This project is a Home Assistant Lovelace card (frontend JavaScript bundled to `dist/card.js`). It
+renders data from `sensor.*` entities that you provide, RSS feeds (for example the
+[feedparser](https://github.com/custom-components/feedparser) integration) and Polymarket events
+(the [ha_polymarket](https://github.com/marcintk/ha_polymarket) integration), and does not itself
+fetch feeds, handle credentials, or execute server-side code. Feed images are loaded by your browser
+from the URLs in the entries, and a Home Assistant icon from `brands.home-assistant.io` replaces a
+broken image. Relevant reports include (non-exhaustively) rendering of untrusted feed content,
+supply-chain issues in the build/release pipeline, and dependency vulnerabilities.
