@@ -1,5 +1,7 @@
 # News Card
 
+[![News Card][demo-img]][repo]
+
 <table>
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/marcintk/ha-news-card/main/docs/preview-rss.png" alt="RSS preview" /><br /><sub>RSS feed</sub></td>
@@ -182,6 +184,7 @@ data externally; the card re-renders whenever the entity state changes.
   https://img.shields.io/github/actions/workflow/status/marcintk/ha-news-card/codeql-analysis.yml?branch=main&label=CodeQL
 [commits]: https://github.com/marcintk/ha-news-card/commits/main
 [coverage-shield]: https://img.shields.io/badge/coverage-100%25-brightgreen
+[demo-img]: https://raw.githubusercontent.com/marcintk/ha-news-card/main/docs/demo.gif
 [discussions]: https://github.com/marcintk/ha-news-card/discussions
 [downloads-shield]:
   https://img.shields.io/github/downloads/marcintk/ha-news-card/latest/card.js?label=downloads
@@ -196,6 +199,7 @@ data externally; the card re-renders whenever the entity state changes.
 [prs]: https://github.com/marcintk/ha-news-card/pulls
 [prs-shield]: https://img.shields.io/github/issues-pr/marcintk/ha-news-card
 [releases]: https://github.com/marcintk/ha-news-card/releases
+[repo]: https://github.com/marcintk/ha-news-card
 [releases-shield]: https://img.shields.io/github/release/marcintk/ha-news-card.svg
 [scorecard]: https://securityscorecards.dev/viewer/?uri=github.com/marcintk/ha-news-card
 [scorecard-shield]:

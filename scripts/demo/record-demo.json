@@ -1,0 +1,47 @@
+{
+  "_what_this_is": "The working recipe behind scripts/demo/record-demo.mjs, which regenerates docs/demo.gif (the animated demo in README.md). To reshoot it: `mise run demo` (builds first), or `npm run build` then `npm run demo:record`.",
+
+  "prereqs": [
+    "npm run build — dist/card.js must be current; the recorder loads that exact bundle, not src/",
+    "ffmpeg on PATH — two-pass palette GIF encode",
+    "npx playwright install chromium — once per machine; `playwright` is a devDependency"
+  ],
+
+  "hard_constraints": [
+    "The recorder only navigates its own standalone rig, scripts/demo/record-harness.html. It never writes to src/, dist/ (rebuild with `npm run build`), or any docs/ file other than the output gif.",
+    "scripts/demo/record-harness.html is committed so the recipe is reproducible without rebuilding the rig from scratch. It is NOT a user-facing page.",
+    "No network: thumbnails are inline SVG data URIs, so the recording is identical on any machine."
+  ],
+
+  "harness_config": {
+    "file": "scripts/demo/record-harness.html",
+    "cards": {
+      "rss": "three feeds (World News, Technology, Science) of four entries each, rotate_every: 2, limit: 3",
+      "polymarket": "three events, event_limit: 3, market_limit: 3"
+    },
+    "fake_data": "One state object per sensor entity, shaped like the feedparser sensor (attributes.entries with title, published, image) and the ha_polymarket sensor (attributes.scene and attributes.events). Published times are relative to the moment the page loads. The connection object has no real subscription, so the card re-renders on every `card.hass = …` assignment; the same connection object is reused so the card never treats it as a reconnect.",
+    "mount_order": "createElement → setConfig → appendChild → set .hass.",
+    "recorder_hooks": "window.__show(name) swaps in the 'rss' or 'polymarket' card (one card, one plugin). window.__tick() moves the Polymarket sensor from scene #3 to scene #4 with shifted prices and volumes."
+  },
+
+  "recorder": {
+    "tool": "Playwright (headless Chromium), scripts/demo/record-demo.mjs",
+    "capture_method": "Real page.screenshot() with a fixed clip, sampled in a sleep/hold loop. Motion in the gif is the card's own: the RSS rotation timer and the Polymarket re-render, sampled continuously — nothing is synthesized.",
+    "clip": "measured once from #wrap's bounding box after window.__ready and reused for every frame; the harness gives the mounted card a 300px minimum height and both cards' content fits in it, so the box never changes. (The card's own `height` option is not used: `ha-card` is not a registered element in the rig, so the option has no effect there.) Width and height are floored to even numbers for the encoder.",
+    "encode": "ffmpeg two-pass palette (palettegen max_colors=128 stats_mode=diff, paletteuse dither=bayer) scaled to 480px wide (1x — the box's CSS width).",
+    "output_path": "docs/demo.gif",
+    "fps": 10
+  },
+
+  "scenario_beats": [
+    "RSS card for ~6.5s: rotate_every is 2, so it shows World News, Technology, Science, then World News again",
+    "swap to the Polymarket card (scene #3), hold ~3.5s",
+    "window.__tick(): scene #4, prices and volumes shift, hold ~4s",
+    "hold ~0.5s of resting frames before the gif loops"
+  ],
+
+  "known_risks": [
+    "HACS renders a repo's README from its latest release tag, not from main. Merging a demo.gif change to main does not update what HACS users see until a new version is tagged. The README image points at raw.githubusercontent.com/…/main/…, which is not tag-pinned and updates on every push.",
+    "rotate_every and the hold-frame counts are tuned together — if rotate_every changes, retune the hold() counts in record-demo.mjs's runScenario() so each rotation still lands mid-hold, not at a cut."
+  ]
+}
