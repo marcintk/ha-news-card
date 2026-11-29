@@ -20,7 +20,8 @@
     "check:ci": "tsc --noEmit && biome check --error-on-warnings . && prettier --check \"**/*.md\"",
     "format:md": "prettier --write \"**/*.md\"",
     "format:md:check": "prettier --check \"**/*.md\"",
-    "quantify": "node \"$(node -p \"require(process.env.HOME+'/.claude/plugins/installed_plugins.json').plugins['human-factor@marcintk-plugins'][0].installPath\")/src/tools/quantify.mjs\""
+    "quantify": "node \"$(node -p \"require(process.env.HOME+'/.claude/plugins/installed_plugins.json').plugins['human-factor@marcintk-plugins'][0].installPath\")/src/tools/quantify.mjs\"",
+    "demo:record": "node scripts/demo/record-demo.mjs"
   },
   "engines": {
     "node": "24.x"
@@ -34,6 +35,7 @@
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
+    "playwright": "^1.65.1",
     "prettier": "^3.10.1",
     "rollup": "^4.68.8",
     "tslib": "^2.9.1",

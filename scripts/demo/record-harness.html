@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+  Standalone rig for scripts/demo/record-demo.mjs — NOT a user-facing page.
+  Loads the built bundle from /dist/card.js and mounts the card with fixed fake
+  RSS and Polymarket sensor states so the recorder can drive it deterministically.
+
+  Committed on purpose: the demo recipe (scripts/demo/record-demo.json) must be
+  reproducible without rebuilding this rig from memory. Never loads real Home
+  Assistant data and never touches the network: thumbnails are inline SVG.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>record-harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #111418;
+      }
+      #wrap {
+        width: 480px;
+        --primary-text-color: #e9edf1;
+        --secondary-text-color: #9aa4af;
+        --ha-card-background: #1c1f24;
+      }
+      ha-card,
+      #wrap > * {
+        background: #1c1f24;
+        display: block;
+        min-height: 300px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+    </style>
+    <script type="module" src="/dist/card.js"></script>
+  </head>
+  <body>
+    <div id="wrap"></div>
+    <script type="module">
+      const thumb = (from, to, letter) =>
+        `data:image/svg+xml;utf8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><text x="48" y="62" font-size="44" font-family="sans-serif" font-weight="700" fill="white" text-anchor="middle">${letter}</text></svg>`
+        )}`;
+      const minsAgo = (m) => new Date(Date.now() - m * 60000).toISOString();
+      const inHours = (h) => new Date(Date.now() + h * 3600000).toISOString();
+
+      const feed = (items) => ({
+        attributes: {
+          entries: items.map(([title, mins, from, to, letter]) => ({
+            title,
+            published: minsAgo(mins),
+            image: thumb(from, to, letter),
+          })),
+        },
+      });
+
+      const polyEvents = (shift) => [
+        {
+          title: "Will the Fed cut interest rates at the December meeting?",
+          icon: thumb("#2b6cb0", "#63b3ed", "F"),
+          liquidity: 2400000,
+          volume24hr: 310000 + shift * 42000,
+          endsAt: inHours(52),
+          markets: [
+            { title: "No change", liquidity: 1200000, volume24hr: 150000, winPrice: 61.5 - shift },
+            { title: "25 bps cut", liquidity: 900000, volume24hr: 120000, winPrice: 33.0 + shift },
+            { title: "50 bps cut", liquidity: 300000, volume24hr: 40000, winPrice: 5.5 },
+          ],
+        },
+        {
+          title: "Which team wins the championship game?",
+          icon: thumb("#c05621", "#f6ad55", "C"),
+          liquidity: 5100000,
+          volume24hr: 920000,
+          endsAt: inHours(30),
+          markets: [
+            { title: "Home team", liquidity: 2800000, volume24hr: 500000, winPrice: 54.0 },
+            { title: "Away team", liquidity: 2300000, volume24hr: 420000, winPrice: 46.0 },
+          ],
+        },
+        {
+          title: "Will a new record high be set for Bitcoin this month?",
+          icon: thumb("#b7791f", "#f6e05e", "B"),
+          liquidity: 1700000,
+          volume24hr: 205000,
+          endsAt: inHours(160),
+          markets: [
+            { title: "Yes", liquidity: 900000, volume24hr: 110000, winPrice: 38.0 + shift * 2 },
+            { title: "No", liquidity: 800000, volume24hr: 95000, winPrice: 62.0 - shift * 2 },
+          ],
+        },
+      ];
+
+      const states = {
+        "sensor.demo_feed_world": feed([
+          ["Leaders agree on a framework for a regional ceasefire after two days of talks", 4, "#2b6cb0", "#63b3ed", "W"],
+          ["Airline groups warn of delays as a storm system crosses the Atlantic", 17, "#2c5282", "#4299e1", "W"],
+          ["Central bank holds rates steady and signals a cautious path into next year", 36, "#2a4365", "#3182ce", "W"],
+          ["Port authorities reopen the main terminal after a three-day closure", 58, "#1a365d", "#2b6cb0", "W"],
+        ]),
+        "sensor.demo_feed_tech": feed([
+          ["New open-source toolkit cuts front-end build times roughly in half", 9, "#276749", "#68d391", "T"],
+          ["Chipmaker unveils an efficiency-focused processor line for edge devices", 24, "#22543d", "#48bb78", "T"],
+          ["Browser vendors align on a shared approach to privacy-preserving ads", 41, "#1c4532", "#38a169", "T"],
+          ["Researchers publish a benchmark for long-context language models", 73, "#153e2e", "#2f855a", "T"],
+        ]),
+        "sensor.demo_feed_science": feed([
+          ["Telescope survey catalogs thousands of previously unseen distant galaxies", 13, "#6b46c1", "#b794f4", "S"],
+          ["Marine biologists record a rare deep-sea gathering off the coast", 29, "#553c9a", "#9f7aea", "S"],
+          ["Mission team confirms the probe has reached its first flyby target", 52, "#44337a", "#805ad5", "S"],
+          ["Study links shorter winters to earlier flowering across temperate regions", 88, "#322659", "#6b46c1", "S"],
+        ]),
+        "sensor.demo_polymarket": {
+          attributes: { scene: 3, events: polyEvents(0) },
+        },
+      };
+
+      const connection = { subscribeEvents: async () => () => {} };
+      let card = null;
+
+      const hassNow = () => ({ connection, states: { ...states } });
+
+      const mount = (config) => {
+        if (card) card.remove();
+        card = document.createElement("ha-news-card");
+        card.setConfig(config);
+        document.getElementById("wrap").appendChild(card);
+        card.hass = hassNow();
+      };
+
+      const CONFIGS = {
+        rss: {
+          source: {
+            plugin: "rss",
+            rotate_every: 2,
+            limit: 3,
+            entities: [
+              { entity: "sensor.demo_feed_world", title: "World News" },
+              { entity: "sensor.demo_feed_tech", title: "Technology" },
+              { entity: "sensor.demo_feed_science", title: "Science" },
+            ],
+          },
+        },
+        polymarket: {
+          source: { plugin: "polymarket", entity: "sensor.demo_polymarket", event_limit: 3, market_limit: 3 },
+        },
+      };
+
+      // window.__show(name) swaps the mounted card (one card, one plugin).
+      // window.__tick() advances the Polymarket sensor to its next scene.
+      window.__show = (name) => mount(CONFIGS[name]);
+      window.__tick = () => {
+        states["sensor.demo_polymarket"] = {
+          attributes: { scene: 4, events: polyEvents(3) },
+        };
+        card.hass = hassNow();
+      };
+
+      mount(CONFIGS.rss);
+      window.__ready = true;
+    </script>
+  </body>
+</html>
