@@ -151,7 +151,8 @@ describe("rssHtml", () => {
 
   it("replaces broken image src with HA fallback on error", () => {
     const el = doc(rssHtml({ entries: [{ title: "X", image: "http://bad/img.jpg" }] }, 1, "Feed"));
-    const img = el.querySelector<HTMLImageElement>(".rss-thumb")!;
+    const img = el.querySelector<HTMLImageElement>(".rss-thumb");
+    if (!img) throw new Error(".rss-thumb not rendered");
     img.dispatchEvent(new Event("error"));
     expect(img.src).toContain("brands.home-assistant.io/homeassistant/icon.png");
   });
@@ -171,7 +172,8 @@ describe("rssHtml", () => {
 
   it("does not loop when fallback image itself errors", () => {
     const el = doc(rssHtml({ entries: [{ title: "X" }] }, 1, "Feed"));
-    const img = el.querySelector<HTMLImageElement>(".rss-thumb")!;
+    const img = el.querySelector<HTMLImageElement>(".rss-thumb");
+    if (!img) throw new Error(".rss-thumb not rendered");
     // src is already the fallback — firing error again must not change it
     const before = img.src;
     img.dispatchEvent(new Event("error"));
@@ -222,7 +224,8 @@ describe("rssHtml", () => {
 
   it("does not reassign src when the fallback image errors", () => {
     const el = doc(rssHtml({ entries: [{ title: "X" }] }, 1, "Feed"));
-    const img = el.querySelector<HTMLImageElement>(".rss-thumb")!;
+    const img = el.querySelector<HTMLImageElement>(".rss-thumb");
+    if (!img) throw new Error(".rss-thumb not rendered");
     const setter = vi.spyOn(HTMLImageElement.prototype, "src", "set");
     img.dispatchEvent(new Event("error"));
     expect(setter).not.toHaveBeenCalled();
