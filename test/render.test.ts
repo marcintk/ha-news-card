@@ -1,7 +1,7 @@
 import { render, type TemplateResult } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { humanNumber, polymarketHtml, rssHtml } from "../src/render.js";
-import { minsAgo, NOW } from "./test-utils.js";
+import { minsAgo, NOW } from "./toolkit.js";
 
 function doc(template: TemplateResult): HTMLElement {
   const el = document.createElement("div");

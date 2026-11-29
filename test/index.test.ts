@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/index.js";
-import { minsAgo } from "./test-utils.js";
+import { minsAgo } from "./toolkit.js";
 
 function makeConn() {
   return { subscribeEvents: vi.fn().mockResolvedValue(() => {}) };
