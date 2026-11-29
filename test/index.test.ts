@@ -19,6 +19,10 @@ function makeCard() {
     hass: unknown;
     getCardSize: () => number;
     disconnectedCallback: () => void;
+    _hass: unknown;
+    _render: () => void;
+    _renderTimer: unknown;
+    _rotateTimer: unknown;
   };
 }
 
@@ -180,7 +184,7 @@ describe("HaNewsCard", () => {
       connection: conn,
       states: { "sensor.abc_feed": { attributes: { entries: [] } } },
     };
-    (card as any)._hass = null;
+    card._hass = null;
     expect(() => vi.runAllTimers()).not.toThrow();
     vi.useRealTimers();
   });
@@ -242,14 +246,16 @@ describe("HaNewsCard", () => {
 
   it("does nothing when _render called without config", () => {
     const card = makeCard();
-    (card as any)._hass = { states: {} };
-    (card as any)._render();
+    card._hass = { states: {} };
+    card._render();
     expect(card.shadowRoot?.textContent).toBe("");
   });
 
   it("getStubConfig returns source config", () => {
-    const Cls = customElements.get("ha-news-card") as unknown as { getStubConfig(): object };
-    const cfg = Cls.getStubConfig() as any;
+    const Cls = customElements.get("ha-news-card") as unknown as {
+      getStubConfig(): { source: { plugin: string; entities: { entity: string }[] } };
+    };
+    const cfg = Cls.getStubConfig();
     expect(cfg.source.plugin).toBe("rss");
     expect(cfg.source.entities[0].entity).toBe("sensor.abc_feed");
   });
@@ -322,7 +328,7 @@ describe("HaNewsCard", () => {
     const hass = { connection: conn, states: { "sensor.abc_feed": state } };
     card.hass = hass;
     card.hass = hass; // same state reference — no change
-    expect((card as any)._renderTimer).toBeNull();
+    expect(card._renderTimer).toBeNull();
     vi.useRealTimers();
   });
 
@@ -373,7 +379,7 @@ describe("HaNewsCard", () => {
         "sensor.wsj_feed": { attributes: { entries: [] } },
       },
     };
-    (card as any)._hass = null;
+    card._hass = null;
     expect(() => vi.advanceTimersByTime(10000)).not.toThrow();
     vi.useRealTimers();
   });
@@ -387,7 +393,7 @@ describe("HaNewsCard", () => {
     const card = makeCard();
     card.setConfig(rssConfig());
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
-    expect((card as any)._rotateTimer).toBeNull();
+    expect(card._rotateTimer).toBeNull();
   });
 
   it("disconnectedCallback clears rotate timer", () => {
@@ -405,7 +411,7 @@ describe("HaNewsCard", () => {
     });
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
     card.disconnectedCallback();
-    expect((card as any)._rotateTimer).toBeNull();
+    expect(card._rotateTimer).toBeNull();
     expect(() => vi.runAllTimers()).not.toThrow();
     vi.useRealTimers();
   });
@@ -450,7 +456,7 @@ describe("HaNewsCard", () => {
     const card = makeCard();
     card.setConfig(polyConfig());
     card.hass = makeHass("sensor.polymarket_news", { scene: 1, events: [] });
-    expect((card as any)._rotateTimer).toBeNull();
+    expect(card._rotateTimer).toBeNull();
   });
 
   it("shows version badge when show_version is true", () => {
