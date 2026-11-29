@@ -60,16 +60,16 @@ describe("HaNewsCard", () => {
     card.hass = makeHass("sensor.abc_feed", {
       entries: [{ title: "Headline 1", published: minsAgo(3) }],
     });
-    const shadow = card.shadowRoot!;
-    expect(shadow.querySelector(".news-title")?.textContent).toBe("ABC News");
-    expect(shadow.querySelector(".rss-text-cell")?.textContent).toContain("Headline 1");
+    const shadow = card.shadowRoot;
+    expect(shadow?.querySelector(".news-title")?.textContent).toBe("ABC News");
+    expect(shadow?.querySelector(".rss-text-cell")?.textContent).toContain("Headline 1");
   });
 
   it("renders with explicit height applied to ha-card", () => {
     const card = makeCard();
     card.setConfig({ ...rssConfig(), height: "300px" });
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
-    const haCard = card.shadowRoot!.querySelector("ha-card") as HTMLElement;
+    const haCard = card.shadowRoot?.querySelector("ha-card") as HTMLElement;
     expect(haCard?.getAttribute("style")).toContain("300px");
   });
 
@@ -77,7 +77,7 @@ describe("HaNewsCard", () => {
     const card = makeCard();
     card.setConfig({ ...rssConfig(), title_color: "red" });
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
-    const haCard = card.shadowRoot!.querySelector("ha-card") as HTMLElement;
+    const haCard = card.shadowRoot?.querySelector("ha-card") as HTMLElement;
     expect(haCard?.getAttribute("style")).toContain("--ha-news-title-color:red");
   });
 
@@ -85,7 +85,7 @@ describe("HaNewsCard", () => {
     const card = makeCard();
     card.setConfig(rssConfig());
     card.hass = { connection: makeConn(), states: {} };
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("ABC News");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("ABC News");
   });
 
   it("renders polymarket card", () => {
@@ -104,16 +104,16 @@ describe("HaNewsCard", () => {
         },
       ],
     });
-    const shadow = card.shadowRoot!;
-    expect(shadow.querySelector(".news-title")?.textContent).toContain("#2");
-    expect(shadow.querySelector(".poly-event-title")?.textContent).toContain("Big event");
+    const shadow = card.shadowRoot;
+    expect(shadow?.querySelector(".news-title")?.textContent).toContain("#2");
+    expect(shadow?.querySelector(".poly-event-title")?.textContent).toContain("Big event");
   });
 
   it("renders when setConfig called after hass is set", () => {
     const card = makeCard();
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
     card.setConfig(rssConfig("sensor.abc_feed", "Late Config"));
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("Late Config");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("Late Config");
   });
 
   it("re-renders on connection change", () => {
@@ -121,7 +121,7 @@ describe("HaNewsCard", () => {
     card.setConfig(rssConfig());
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
     card.hass = makeHass("sensor.abc_feed", { entries: [] }); // new connection object
-    expect(card.shadowRoot!.querySelector("ha-card")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector("ha-card")).toBeTruthy();
   });
 
   it("schedules re-render when entity state changes", () => {
@@ -140,7 +140,7 @@ describe("HaNewsCard", () => {
       },
     };
     vi.runAllTimers();
-    expect(card.shadowRoot!.querySelector(".rss-text-cell")?.textContent).toContain("New");
+    expect(card.shadowRoot?.querySelector(".rss-text-cell")?.textContent).toContain("New");
     vi.useRealTimers();
   });
 
@@ -166,7 +166,7 @@ describe("HaNewsCard", () => {
       },
     };
     vi.runAllTimers();
-    expect(card.shadowRoot!.querySelector(".rss-text-cell")?.textContent).toContain("B");
+    expect(card.shadowRoot?.querySelector(".rss-text-cell")?.textContent).toContain("B");
     vi.useRealTimers();
   });
 
@@ -200,9 +200,9 @@ describe("HaNewsCard", () => {
       connection: conn,
       states: { "sensor.abc_feed": { attributes: { entries: [] } } },
     };
-    capturedCb!({ data: { entity_id: "sensor.abc_feed" } });
+    capturedCb({ data: { entity_id: "sensor.abc_feed" } });
     vi.runAllTimers();
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("ABC News");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("ABC News");
     vi.useRealTimers();
   });
 
@@ -237,14 +237,14 @@ describe("HaNewsCard", () => {
         throw new Error("hass error");
       },
     };
-    expect(card.shadowRoot!.textContent).toContain("ha-news-card error");
+    expect(card.shadowRoot?.textContent).toContain("ha-news-card error");
   });
 
   it("does nothing when _render called without config", () => {
     const card = makeCard();
     (card as any)._hass = { states: {} };
     (card as any)._render();
-    expect(card.shadowRoot!.textContent).toBe("");
+    expect(card.shadowRoot?.textContent).toBe("");
   });
 
   it("getStubConfig returns source config", () => {
@@ -305,11 +305,11 @@ describe("HaNewsCard", () => {
         "sensor.wsj_feed": { attributes: { entries: [] } },
       },
     };
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("ABC");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("ABC");
     vi.advanceTimersByTime(10000);
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("WSJ");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("WSJ");
     vi.advanceTimersByTime(10000);
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("ABC");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("ABC");
     vi.useRealTimers();
   });
 
@@ -433,7 +433,7 @@ describe("HaNewsCard", () => {
       },
     };
     vi.advanceTimersByTime(10000); // advance to WSJ
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("WSJ");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("WSJ");
     card.setConfig(twoFeedConfig);
     card.hass = {
       connection: conn,
@@ -442,7 +442,7 @@ describe("HaNewsCard", () => {
         "sensor.wsj_feed": { attributes: { entries: [] } },
       },
     };
-    expect(card.shadowRoot!.querySelector(".news-title")?.textContent).toBe("ABC");
+    expect(card.shadowRoot?.querySelector(".news-title")?.textContent).toBe("ABC");
     vi.useRealTimers();
   });
 
@@ -457,13 +457,13 @@ describe("HaNewsCard", () => {
     const card = makeCard();
     card.setConfig({ ...rssConfig(), show_version: true });
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
-    expect(card.shadowRoot!.querySelector(".card-version")).not.toBeNull();
+    expect(card.shadowRoot?.querySelector(".card-version")).not.toBeNull();
   });
 
   it("hides version badge when show_version is not set", () => {
     const card = makeCard();
     card.setConfig(rssConfig());
     card.hass = makeHass("sensor.abc_feed", { entries: [] });
-    expect(card.shadowRoot!.querySelector(".card-version")).toBeNull();
+    expect(card.shadowRoot?.querySelector(".card-version")).toBeNull();
   });
 });
