@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SubscriptionManager } from "../src/subscription.js";
+import { SubscriptionManager } from "../../src/subscription.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
