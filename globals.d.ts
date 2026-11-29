@@ -1,6 +1,5 @@
-// Ambient globals for this card.
 // `__CARD_VERSION__` is injected by rollup.config.mjs (intro) and vitest.config.mjs (define),
-// so its type lives with the config that creates it. Reference from tsconfig `include`.
+// so its type lives here.
 
 declare const __CARD_VERSION__: string;
 
