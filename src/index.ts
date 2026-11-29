@@ -166,7 +166,6 @@ class HaNewsCard extends HTMLElement {
         </ha-card>`,
         this._root
       );
-      // biome-ignore lint/suspicious/noConsole: intentional render error logging
       console.error("ha-news-card render error:", e);
     }
   }
