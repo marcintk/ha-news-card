@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "../src/index.js";
-import { minsAgo } from "./test-utils.js";
+import { minsAgo } from "./toolkit.js";
 
 function makeConn() {
   return { subscribeEvents: vi.fn().mockResolvedValue(() => {}) };
@@ -23,6 +23,7 @@ function makeCard() {
     _render: () => void;
     _renderTimer: unknown;
     _rotateTimer: unknown;
+    _slotIdx: number;
   };
 }
 
@@ -251,13 +252,22 @@ describe("HaNewsCard", () => {
     expect(card.shadowRoot?.textContent).toBe("");
   });
 
+  it("does nothing when the slot index is out of range", () => {
+    const card = makeCard();
+    card.setConfig(rssConfig());
+    card._hass = { states: {} };
+    card._slotIdx = 5;
+    card._render();
+    expect(card.shadowRoot?.textContent).toBe("");
+  });
+
   it("getStubConfig returns source config", () => {
     const Cls = customElements.get("ha-news-card") as unknown as {
       getStubConfig(): { source: { plugin: string; entities: { entity: string }[] } };
     };
     const cfg = Cls.getStubConfig();
     expect(cfg.source.plugin).toBe("rss");
-    expect(cfg.source.entities[0].entity).toBe("sensor.abc_feed");
+    expect(cfg.source.entities[0]?.entity).toBe("sensor.abc_feed");
   });
 
   it("getCardSize uses height when set", () => {

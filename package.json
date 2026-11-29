@@ -1,6 +1,16 @@
 {
   "name": "ha-news-card",
   "version": "0.0.0-dev",
+  "description": "Home Assistant custom Lovelace card for RSS feeds and Polymarket prediction events",
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "lovelace-card",
+    "news",
+    "polymarket",
+    "rss"
+  ],
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
@@ -26,6 +36,10 @@
   "engines": {
     "node": "26.x"
   },
+  "prettier": {
+    "proseWrap": "always",
+    "printWidth": 100
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@rollup/plugin-node-resolve": "^16.0.3",
@@ -33,6 +47,7 @@
     "@rollup/plugin-typescript": "^12.3.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.10",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "playwright": "^1.65.1",
@@ -44,10 +59,6 @@
   },
   "dependencies": {
     "lit": "^3.3.3"
-  },
-  "prettier": {
-    "proseWrap": "always",
-    "printWidth": 100
   },
   "overrides": {
     "qs": "^6.16.1",

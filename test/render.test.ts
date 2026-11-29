@@ -1,7 +1,7 @@
 import { render, type TemplateResult } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { humanNumber, polymarketHtml, rssHtml } from "../src/render.js";
-import { minsAgo, NOW } from "./test-utils.js";
+import { minsAgo, NOW } from "./toolkit.js";
 
 function doc(template: TemplateResult): HTMLElement {
   const el = document.createElement("div");
@@ -235,22 +235,18 @@ describe("rssHtml", () => {
 
 describe("polymarketHtml", () => {
   const futureDate = new Date(Date.now() + 86400 * 1000 * 10).toISOString(); // 10 days out → plural
-  const attrs = {
-    scene: 3,
-    events: [
-      {
-        title: "Will event A happen?",
-        icon: "http://icon/a.png",
-        liquidity: 50000,
-        volume24hr: 12000,
-        endsAt: futureDate,
-        markets: [
-          { title: "Yes", liquidity: 30000, volume24hr: 8000, winPrice: 65.5 },
-          { title: "No", liquidity: 20000, volume24hr: 4000, winPrice: 34.5 },
-        ],
-      },
+  const eventA = {
+    title: "Will event A happen?",
+    icon: "http://icon/a.png",
+    liquidity: 50000,
+    volume24hr: 12000,
+    endsAt: futureDate,
+    markets: [
+      { title: "Yes", liquidity: 30000, volume24hr: 8000, winPrice: 65.5 },
+      { title: "No", liquidity: 20000, volume24hr: 4000, winPrice: 34.5 },
     ],
   };
+  const attrs = { scene: 3, events: [eventA] };
 
   afterEach(() => vi.useRealTimers());
 
@@ -276,9 +272,7 @@ describe("polymarketHtml", () => {
 
   it("truncates long event titles", () => {
     const long = "A".repeat(60);
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], title: long }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, title: long }] }, 1, 0));
     expect(el.querySelector(".poly-event-title")?.textContent?.length).toBeLessThan(60);
   });
 
@@ -295,7 +289,7 @@ describe("polymarketHtml", () => {
   it("pads to market limit when fewer markets exist", () => {
     const el = doc(polymarketHtml(attrs, 5, 3)); // 2 real markets, limit 3
     expect(el.querySelectorAll(".poly-market-titles span")).toHaveLength(3);
-    expect(el.querySelectorAll(".poly-num")[0].querySelectorAll("span")).toHaveLength(3);
+    expect(el.querySelectorAll(".poly-num")[0]?.querySelectorAll("span")).toHaveLength(3);
   });
 
   it("shows win price", () => {
@@ -307,7 +301,7 @@ describe("polymarketHtml", () => {
   it("shows singular future time", () => {
     const oneDayFuture = new Date(Date.now() + 86400 * 1000 + 60000).toISOString();
     const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: oneDayFuture }] }, 1, 0)
+      polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: oneDayFuture }] }, 1, 0)
     );
     expect(el.querySelector(".poly-ends")?.textContent).toContain("in 1 day");
   });
@@ -319,17 +313,13 @@ describe("polymarketHtml", () => {
 
   it("shows singular past time", () => {
     const past = new Date(Date.now() - 86400 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("1 day ago");
   });
 
   it("shows plural past time", () => {
     const past = new Date(Date.now() - 86400 * 1000 * 3).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toMatch(/\d+ days ago/);
   });
 
@@ -338,7 +328,7 @@ describe("polymarketHtml", () => {
     vi.setSystemTime(new Date("2025-01-01T00:00:00.500Z"));
     const el = doc(
       polymarketHtml(
-        { ...attrs, events: [{ ...attrs.events[0], endsAt: "2025-01-01T00:00:00.000Z" }] },
+        { ...attrs, events: [{ ...eventA, endsAt: "2025-01-01T00:00:00.000Z" }] },
         1,
         0
       )
@@ -348,41 +338,31 @@ describe("polymarketHtml", () => {
 
   it("shows seconds ago", () => {
     const past = new Date(Date.now() - 30 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("30 secs ago");
   });
 
   it("shows minutes ago", () => {
     const past = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("5 mins ago");
   });
 
   it("shows hours ago", () => {
     const past = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("3 hrs ago");
   });
 
   it("shows months ago", () => {
     const past = new Date(Date.now() - 2 * 2592000 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("months ago");
   });
 
   it("shows years ago", () => {
     const past = new Date(Date.now() - 2 * 31536000 * 1000).toISOString();
-    const el = doc(
-      polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt: past }] }, 1, 0)
-    );
+    const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt: past }] }, 1, 0));
     expect(el.querySelector(".poly-ends")?.textContent).toContain("years ago");
   });
 
@@ -392,9 +372,7 @@ describe("polymarketHtml", () => {
       vi.useFakeTimers();
       vi.setSystemTime(NOW);
       const endsAt = new Date(NOW + deltaSeconds * 1000).toISOString();
-      const el = doc(
-        polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], endsAt }] }, 1, 0, titleLen)
-      );
+      const el = doc(polymarketHtml({ ...attrs, events: [{ ...eventA, endsAt }] }, 1, 0, titleLen));
       return el.querySelector(".poly-ends")?.textContent;
     };
 
@@ -433,9 +411,9 @@ describe("polymarketHtml", () => {
 
   describe("title truncation", () => {
     const titled = (title: string, len: number) =>
-      doc(
-        polymarketHtml({ ...attrs, events: [{ ...attrs.events[0], title }] }, 1, 0, len)
-      ).querySelector(".poly-event-title")?.textContent;
+      doc(polymarketHtml({ ...attrs, events: [{ ...eventA, title }] }, 1, 0, len)).querySelector(
+        ".poly-event-title"
+      )?.textContent;
 
     it("keeps a title exactly at the limit", () => {
       expect(titled("ABCDE", 5)).toBe("ABCDE");

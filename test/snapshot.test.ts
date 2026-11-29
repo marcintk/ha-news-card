@@ -1,7 +1,7 @@
 import { render, type TemplateResult } from "lit";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { polymarketHtml, rssHtml } from "../src/render.js";
-import { minsAgo, NOW, snapHtml } from "./test-utils.js";
+import { minsAgo, NOW, snapHtml } from "./toolkit.js";
 
 function doc(template: TemplateResult): string {
   const el = document.createElement("div");
@@ -43,22 +43,18 @@ describe("polymarketHtml", () => {
   const futureDate = new Date(FIXED_NOW + 86400 * 1000 * 10).toISOString();
   const pastDate = new Date(FIXED_NOW - 86400 * 1000 * 3).toISOString();
 
-  const polyAttrs = {
-    scene: 3,
-    events: [
-      {
-        title: "Will event A happen?",
-        icon: "http://icon/a.png",
-        liquidity: 50000,
-        volume24hr: 12000,
-        endsAt: futureDate,
-        markets: [
-          { title: "Yes", liquidity: 30000, volume24hr: 8000, winPrice: 65.5 },
-          { title: "No", liquidity: 20000, volume24hr: 4000, winPrice: 34.5 },
-        ],
-      },
+  const eventA = {
+    title: "Will event A happen?",
+    icon: "http://icon/a.png",
+    liquidity: 50000,
+    volume24hr: 12000,
+    endsAt: futureDate,
+    markets: [
+      { title: "Yes", liquidity: 30000, volume24hr: 8000, winPrice: 65.5 },
+      { title: "No", liquidity: 20000, volume24hr: 4000, winPrice: 34.5 },
     ],
   };
+  const polyAttrs = { scene: 3, events: [eventA] };
 
   beforeAll(() => {
     vi.useFakeTimers();
@@ -78,7 +74,7 @@ describe("polymarketHtml", () => {
   it("renders expired event", () => {
     const expiredAttrs = {
       ...polyAttrs,
-      events: [{ ...polyAttrs.events[0], endsAt: pastDate }],
+      events: [{ ...eventA, endsAt: pastDate }],
     };
     expect(doc(polymarketHtml(expiredAttrs, 5, 3))).toMatchSnapshot();
   });

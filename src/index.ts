@@ -132,6 +132,7 @@ class HaNewsCard extends HTMLElement {
     try {
       if (!this._config || !this._hass) return;
       const slot = this._slots[this._slotIdx];
+      if (!slot) return;
       const attrs = this._hass.states[slot.entity]?.attributes ?? {};
       const { height, title_color } = this._config;
       const heightStyle = height
