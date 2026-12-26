@@ -234,6 +234,7 @@ describe("HaNewsCard", () => {
   });
 
   it("shows error card when hass state access throws", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const card = makeCard();
     card.setConfig(rssConfig());
     card.hass = {
@@ -243,6 +244,8 @@ describe("HaNewsCard", () => {
       },
     };
     expect(card.shadowRoot?.textContent).toContain("ha-news-card error");
+    expect(logged).toHaveBeenCalledWith("ha-news-card render error:", expect.any(Error));
+    logged.mockRestore();
   });
 
   it("does nothing when _render called without config", () => {

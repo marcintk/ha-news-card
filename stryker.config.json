@@ -17,5 +17,5 @@
     "break": 80
   },
   "cleanTempDir": true,
-  "ignorePatterns": [".claude", "coverage", "dist", "docs", "reports"]
+  "ignorePatterns": [".claude", "coverage", "dist", "docs", "reports", "target"]
 }

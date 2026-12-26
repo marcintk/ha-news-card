@@ -1,9 +1,11 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   define: { __CARD_VERSION__: '"test"' },
   test: {
     environment: "jsdom",
+    // An interrupted Stryker run leaves copies of the tests behind.
+    exclude: [...configDefaults.exclude, ".stryker-tmp/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
