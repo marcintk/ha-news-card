@@ -10,6 +10,7 @@ coverage/
 dist/
 node_modules/
 reports/
+target/
 .stryker-tmp/
 .vitest/
 
@@ -30,3 +31,10 @@ docs/updates/
 
 # Secrets
 .env
+
+# human-factor
+.human-factor/human.toml
+.human-factor/ideas/
+.human-factor/logs/
+.human-factor/plans/
+.human-factor/scratch/

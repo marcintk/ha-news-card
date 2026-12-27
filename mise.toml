@@ -3,6 +3,8 @@ node = "26"
 
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
+# The Claude Code sandbox does not let npm write ~/.npm.
+npm_config_cache = "{{config_root}}/target/npm-cache"
 
 [tasks.install]
 description = "install npm dependencies exactly as locked"
@@ -104,6 +106,108 @@ run = "npm run demo:record"
 description = "install dependencies and enable the repo's git hooks"
 depends = ["install"]
 run = "git config core.hooksPath .githooks"
+
+[tasks.coverage-file]
+description = "coverage of one test file, no thresholds, report in its own directory"
+usage = 'arg "<test_file>"'
+run = '''
+vitest run "$usage_test_file" --exclude '.stryker-tmp/**' --coverage \
+  --coverage.reportsDirectory="coverage/file/$(basename "$usage_test_file")" \
+  --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 \
+  --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
+'''
+
+[tasks.mutation-file]
+description = "mutation testing of one source file, counts in $HF_MUTATION_OUTPUT/outcomes.json"
+usage = 'arg "<src_file>"'
+run = '''
+out="${HF_MUTATION_OUTPUT:-reports/mutation/file/$(basename "$usage_src_file")}"
+mkdir -p "$out"
+rm -f "$out/outcomes.json" "$out/mutation.json"
+OUT="$out" node --input-type=module - <<'EOF'
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+const out = path.resolve(process.env.OUT);
+const file = process.env.usage_src_file;
+const config = JSON.parse(readFileSync("stryker.config.json", "utf8"));
+config.mutate = [file];
+config.reporters = ["clear-text", "json"];
+config.jsonReporter = { fileName: path.join(out, "mutation.json") };
+config.thresholds = { ...config.thresholds, break: null };
+config.tempDirName = `.stryker-tmp/${file.replaceAll("/", "_")}`;
+config.ignorePatterns = [
+  ...config.ignorePatterns,
+  ".stryker-tmp", ".work", ".mcp.json", ".env",
+  ".bash_profile", ".bashrc", ".gitconfig", ".gitmodules", ".idea", ".profile",
+  ".ripgreprc", ".vscode", ".zprofile", ".zshrc",
+];
+writeFileSync(path.join(out, "stryker.json"), JSON.stringify(config));
+EOF
+stryker run "$out/stryker.json"
+OUT="$out" node --input-type=module - <<'EOF'
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+const report = JSON.parse(readFileSync(path.join(process.env.OUT, "mutation.json"), "utf8"));
+const statuses = Object.values(report.files).flatMap((f) => f.mutants.map((m) => m.status));
+const count = (...wanted) => statuses.filter((s) => wanted.includes(s)).length;
+writeFileSync(
+  path.join(process.env.OUT, "outcomes.json"),
+  JSON.stringify({
+    caught: count("Killed"),
+    missed: count("Survived", "NoCoverage"),
+    unviable: count("CompileError", "RuntimeError"),
+    timeout: count("Timeout"),
+  })
+);
+EOF
+'''
+
+[tasks.format]
+description = "format code and markdown in place"
+run = "npm run format"
+
+[tasks.format-check]
+description = "check code and markdown formatting, no writes"
+run = "npm run format:check"
+
+[tasks.lint-fix]
+description = "apply biome's safe lint fixes in place"
+run = "npm run lint:fix"
+
+[tasks.pre-push]
+description = "what the pre-push hook runs"
+run = [{ task = "check" }]
+
+[tasks.clean]
+description = "delete build, coverage and mutation leftovers"
+run = "rm -rf coverage dist reports target .stryker-tmp .vitest"
+
+[tasks.deps-add]
+description = "add npm packages (--dev for devDependencies)"
+usage = '''
+flag "-D --dev" help="add to devDependencies"
+arg "<packages>" var=#true
+'''
+run = 'npm install ${usage_dev:+--save-dev} $usage_packages'
+
+[tasks.deps-remove]
+description = "remove npm packages"
+usage = 'arg "<packages>" var=#true'
+run = 'npm uninstall $usage_packages'
+
+[tasks.deps-install]
+description = "install npm dependencies exactly as locked"
+run = [{ task = "install" }]
+
+[tasks.deps-list]
+description = "list direct npm dependencies, or the named ones"
+usage = 'arg "[packages]" var=#true'
+run = 'npm ls --depth=0 $usage_packages'
+
+[tasks.deps-info]
+description = "published versions of a package"
+usage = 'arg "<package>"'
+run = 'npm view "$usage_package" versions'
 
 [tasks.quantify]
 description = "size/complexity numbers via the human-factor plugin (pass --line)"
